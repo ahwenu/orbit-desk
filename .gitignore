@@ -1,0 +1,16 @@
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.DS_Store
+dist/
+
+# Release signing: personal values and key material never go to git.
+scripts/release.env
+*.p8
+*.p12
+*.cer
+*.key
+*.csr
+*.mobileprovision
+*.provisionprofile
