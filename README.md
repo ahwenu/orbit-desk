@@ -10,7 +10,7 @@ macOS 14以降で動く、デスクトップ用のファイル・Dockビュー�
 
 [Releases](https://github.com/ahwenu/orbit-desk/releases/latest) から `OrbitDesk-<バージョン>.dmg` をダウンロードして開き、「OrbitDesk インストーラ」をダブルクリックしてください。アプリケーションフォルダに旧版がある場合は置き換えを確認します。「はい、置き換える」を選ぶと、起動中の旧版を終了してゴミ箱に移し、新しい版をインストールして起動します。「いいえ」で更新を取り消せます。
 
-1.10.0の配布用DMGはDeveloper IDで署名し、Appleの公証チケットを添付しています。
+配布用DMGはDeveloper IDで署名し、Appleの公証チケットを添付しています。
 
 ## 使い方
 

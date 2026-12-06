@@ -47,6 +47,8 @@ OUT=$DIST/$NAME-$VERSION.dmg
 rm -rf $WORK && mkdir -p $WORK/stage/.background $DIST
 WRAPPER="$WORK/stage/$INSTALLER"
 ditto "build/Build/Products/Release/OrbitDeskInstaller.app" "$WRAPPER"
+ICON_FILE=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIconFile' "$WRAPPER/Contents/Info.plist")
+[[ -n "$ICON_FILE" && -s "$WRAPPER/Contents/Resources/$ICON_FILE" ]] || { print -u2 "Installer icon missing: $ICON_FILE"; exit 1; }
 mkdir -p "$WRAPPER/Contents/Helpers"
 PAYLOAD="$WRAPPER/Contents/Helpers/$NAME.app"
 ditto "$APP" "$PAYLOAD"

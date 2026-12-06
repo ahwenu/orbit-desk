@@ -57,6 +57,7 @@
 		CC725E5CD06476235D82BA3A /* FileContextMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileContextMenu.swift; sourceTree = "<group>"; };
 		E10113EC5747786496C2B1F5 /* FinderMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderMenu.swift; sourceTree = "<group>"; };
 		EBAFDF328DAEA4AEB7EEEDF7 /* OrbitDeskInstaller.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OrbitDeskInstaller.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F195DC52702BF879673CB09B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		F399BA709B2210E0CD6AA956 /* OrbitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrbitView.swift; sourceTree = "<group>"; };
 		FEEA7A943544D16EEA7CB6EB /* WindowCoverage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowCoverage.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -120,6 +121,7 @@
 		FFFD158EC44EEE9D305460CE /* Installer */ = {
 			isa = PBXGroup;
 			children = (
+				F195DC52702BF879673CB09B /* Info.plist */,
 				83E0F178061088FF7B06523E /* main.swift */,
 			);
 			path = Installer;
@@ -266,8 +268,8 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				COMBINE_HIDPI_IMAGES = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Installer/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "OrbitDesk インストーラ";
-				INFOPLIST_KEY_CFBundleIconFile = OrbitDesk;
 				INFOPLIST_KEY_LSUIElement = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -367,8 +369,8 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				COMBINE_HIDPI_IMAGES = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Installer/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "OrbitDesk インストーラ";
-				INFOPLIST_KEY_CFBundleIconFile = OrbitDesk;
 				INFOPLIST_KEY_LSUIElement = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

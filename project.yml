@@ -35,5 +35,5 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: jp.orbitdesk.installer
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: OrbitDesk インストーラ
-        INFOPLIST_KEY_CFBundleIconFile: OrbitDesk
+        INFOPLIST_FILE: Installer/Info.plist
         INFOPLIST_KEY_LSUIElement: YES
