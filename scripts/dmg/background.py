@@ -183,8 +183,8 @@ def draw(s, icon):
         else:
             d.text((x, y * s), text, font=font, fill=fill)
     centered("OrbitDesk", title, 26, (244, 240, 255, 255), spacing=3)
-    centered("軌道にのせて、アプリケーションへ。", sub, 68, (200, 190, 255, 255))
-    centered("アイコンを右のフォルダへドラッグするとインストールできます", hint, 396, (182, 174, 232, 255))
+    centered("OrbitDesk インストーラ", sub, 68, (200, 190, 255, 255))
+    centered("左のインストーラをダブルクリックしてください", hint, 396, (182, 174, 232, 255))
     return base.convert("RGB")
 
 

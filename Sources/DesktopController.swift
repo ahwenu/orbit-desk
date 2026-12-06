@@ -1,4 +1,5 @@
 import AppKit
+import ServiceManagement
 
 @MainActor
 final class DesktopController: NSObject, NSApplicationDelegate, NSMenuDelegate {
@@ -7,6 +8,9 @@ final class DesktopController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     private static let modeKey = "orbitContentMode"
     private static let motionKey = "orbitMotionStyle"
+    private static let namesKey = "orbitShowsNames"
+    private static let loginConfiguredKey = "orbitLoginConfigured"
+    private var showsNames: Bool
     private var mode: ContentMode
     private var motionStyle: MotionStyle
     private let dock = DockItems()
@@ -28,6 +32,16 @@ final class DesktopController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var files: DesktopFiles?
     private var items: [URL] = []
     private var selected: URL?
+    private static let reversedKey = "orbitReverseTiles"
+    private static let staggeredKey = "orbitStaggerTiles"
+    private var tilesReversed = UserDefaults.standard.bool(forKey: DesktopController.reversedKey)
+    private var tilesStaggered = UserDefaults.standard.bool(forKey: DesktopController.staggeredKey)
+    private static let partialKey = "orbitPauseWhenPartlyCovered"
+    private static let fullKey = "orbitPauseWhenFullyCovered"
+    private var pauseOnPartial = UserDefaults.standard.bool(forKey: DesktopController.partialKey)
+    private var pauseOnFull = UserDefaults.standard.bool(forKey: DesktopController.fullKey)
+    private var coverageTimer: Timer?
+    private var pausedByWindows = false
     private var paused = false
     private var hasListing = false
     private var iconLeaseRequested = false
@@ -39,6 +53,8 @@ final class DesktopController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     override init() {
         let defaults = UserDefaults.standard
+        defaults.register(defaults: [Self.namesKey: true])
+        showsNames = defaults.bool(forKey: Self.namesKey)
         let savedMode = defaults.string(forKey: Self.modeKey).flatMap(ContentMode.init(rawValue:))
         let savedMotion = defaults.string(forKey: Self.motionKey).flatMap(MotionStyle.init(rawValue:))
         motionStyle = savedMotion ?? (savedMode == .desktop ? .orbit : .tiles)
@@ -51,6 +67,8 @@ final class DesktopController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        status.autosaveName = "OrbitDesk"
+        status.isVisible = true
         if let button = status.button {
             if let image = Bundle.main.image(forResource: "OrbitStatus") {
                 image.size = NSSize(width: 20, height: 16)
@@ -67,6 +85,8 @@ final class DesktopController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         status.menu = menu
         configureDisplay()
         startCurrentMode()
+        configureCoverageMonitoring()
+        configureLoginOnFirstLaunch()
     }
 
     func applicationDidChangeScreenParameters(_ notification: Notification) {
@@ -92,6 +112,7 @@ final class DesktopController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if window.frame != frame { window.setFrame(frame, display: false) }
         panel = window
         let orbit = window.orbit
+        orbit.configureTiles(reversed: tilesReversed, staggered: tilesStaggered)
         configureNames(in: orbit)
         orbit.onOpen = { [weak self] url in
             guard let self else { return }
@@ -123,12 +144,13 @@ final class DesktopController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         orbit.setMotionStyle(motionStyle)
         orbit.setItems(items)
-        orbit.setPaused(paused)
+        orbit.setPaused(paused || pausedByWindows)
         window.displayOverlay()
         acquireIconsIfReady()
     }
 
     private func configureNames(in orbit: OrbitView) {
+        orbit.showsNames = showsNames
         orbit.setAccessibilityLabel(mode == .desktop ? "デスクトップのファイル" : "Dockのアイコン")
         if mode == .dock {
             orbit.nameForItem = { [weak self] id in self?.dock.name(for: id) }
@@ -292,6 +314,11 @@ final class DesktopController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        item("OrbitDesk \(version)（ビルド \(build)）", enabled: false)
+        menu.addItem(.separator())
         let contentMenu = NSMenu(title: "回転対象")
         contentMenu.autoenablesItems = false
         item("デスクトップのファイル", #selector(useDesktop), in: contentMenu).state = mode == .desktop ? .on : .off
@@ -306,6 +333,21 @@ final class DesktopController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         tiles.image = tileMenuImage
         tiles.state = motionStyle == .tiles ? .on : .off
         item("動きのモード").submenu = motionMenu
+        if motionStyle == .tiles {
+            let tileMenu = NSMenu()
+            tileMenu.autoenablesItems = false
+            item("右下に流す", #selector(flowDownRight), in: tileMenu).state = tilesReversed ? .off : .on
+            item("左上に流す", #selector(flowUpLeft), in: tileMenu).state = tilesReversed ? .on : .off
+            tileMenu.addItem(.separator())
+            item("行を半個ずつずらす", #selector(toggleStagger), in: tileMenu).state = tilesStaggered ? .on : .off
+            item("タイルの流れ方").submenu = tileMenu
+        }
+        item("ファイル名・アプリ名を表示", #selector(toggleNames)).state = showsNames ? .on : .off
+        let coverageMenu = NSMenu()
+        coverageMenu.autoenablesItems = false
+        item("一部が隠れたら停止", #selector(togglePartial), in: coverageMenu).state = pauseOnPartial ? .on : .off
+        item("全面が隠れたら停止", #selector(toggleFull), in: coverageMenu).state = pauseOnFull ? .on : .off
+        item(pausedByWindows ? "ウィンドウによる自動停止中" : "ウィンドウによる自動停止").submenu = coverageMenu
         menu.addItem(.separator())
         if directoryError != nil {
             item("デスクトップを読み込めません", enabled: false)
@@ -335,6 +377,9 @@ final class DesktopController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
         }
         menu.addItem(.separator())
+        let login = SMAppService.mainApp.status
+        let title = login == .requiresApproval ? "ログイン時に起動（許可が必要）…" : "ログイン時に起動"
+        item(title, #selector(toggleLogin)).state = login == .enabled ? .on : .off
         item("OrbitDesk を終了", #selector(quit), key: "q")
     }
 
@@ -355,11 +400,90 @@ final class DesktopController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if let url = sender.representedObject as? URL { FinderMenu.show(for: url) }
     }
 
+    private func configureLoginOnFirstLaunch() {
+        let locations = FileManager.default.urls(for: .applicationDirectory, in: [.localDomainMask, .userDomainMask])
+        guard locations.contains(where: { $0.standardizedFileURL == Bundle.main.bundleURL.deletingLastPathComponent().standardizedFileURL }),
+              !UserDefaults.standard.bool(forKey: Self.loginConfiguredKey) else { return }
+        switch SMAppService.mainApp.status {
+        case .enabled, .requiresApproval:
+            UserDefaults.standard.set(true, forKey: Self.loginConfiguredKey)
+        default:
+            setLoginEnabled(true)
+        }
+    }
+
+    private func setLoginEnabled(_ enabled: Bool) {
+        do {
+            if enabled { try SMAppService.mainApp.register() }
+            else { try SMAppService.mainApp.unregister() }
+            UserDefaults.standard.set(true, forKey: Self.loginConfiguredKey)
+        } catch {
+            showMessage("ログイン時の起動設定を変更できませんでした", text: error.localizedDescription)
+        }
+    }
+
+    @objc private func toggleLogin() {
+        if SMAppService.mainApp.status == .requiresApproval {
+            SMAppService.openSystemSettingsLoginItems()
+        } else {
+            setLoginEnabled(SMAppService.mainApp.status != .enabled)
+        }
+    }
+
+    @objc private func toggleNames() {
+        showsNames.toggle()
+        UserDefaults.standard.set(showsNames, forKey: Self.namesKey)
+        panel?.orbit.showsNames = showsNames
+    }
+
     @objc private func clearSelection() { panel?.orbit.clearSelection() }
 
     @objc private func togglePause() {
         paused.toggle()
-        panel?.orbit.setPaused(paused)
+        panel?.orbit.setPaused(paused || pausedByWindows)
+    }
+
+    @objc private func flowDownRight() { setTileOptions(reversed: false, staggered: tilesStaggered) }
+    @objc private func flowUpLeft() { setTileOptions(reversed: true, staggered: tilesStaggered) }
+    @objc private func toggleStagger() { setTileOptions(reversed: tilesReversed, staggered: !tilesStaggered) }
+
+    private func setTileOptions(reversed: Bool, staggered: Bool) {
+        tilesReversed = reversed
+        tilesStaggered = staggered
+        UserDefaults.standard.set(reversed, forKey: Self.reversedKey)
+        UserDefaults.standard.set(staggered, forKey: Self.staggeredKey)
+        panel?.orbit.configureTiles(reversed: reversed, staggered: staggered)
+    }
+
+    @objc private func togglePartial() {
+        pauseOnPartial.toggle()
+        UserDefaults.standard.set(pauseOnPartial, forKey: Self.partialKey)
+        configureCoverageMonitoring()
+    }
+
+    @objc private func toggleFull() {
+        pauseOnFull.toggle()
+        UserDefaults.standard.set(pauseOnFull, forKey: Self.fullKey)
+        configureCoverageMonitoring()
+    }
+
+    private func configureCoverageMonitoring() {
+        coverageTimer?.invalidate()
+        coverageTimer = nil
+        refreshCoverage()
+        guard pauseOnPartial || pauseOnFull else { return }
+        let timer = Timer(timeInterval: 0.5, target: self, selector: #selector(refreshCoverage), userInfo: nil, repeats: true)
+        timer.tolerance = 0.1
+        RunLoop.main.add(timer, forMode: .common)
+        coverageTimer = timer
+    }
+
+    @objc private func refreshCoverage() {
+        let coverage: WindowCoverage = pauseOnPartial || pauseOnFull ? (panel?.windowCoverage() ?? .none) : .none
+        let stop = (coverage == .partial && pauseOnPartial) || (coverage == .full && pauseOnFull)
+        guard stop != pausedByWindows else { return }
+        pausedByWindows = stop
+        panel?.orbit.setPaused(paused || stop)
     }
 
     @objc private func retryHiding() {
@@ -406,6 +530,7 @@ final class DesktopController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func quit() { NSApp.terminate(nil) }
 
     func applicationWillTerminate(_ notification: Notification) {
+        coverageTimer?.invalidate()
         directorySession += 1
         files?.stop()
         dock.stop()

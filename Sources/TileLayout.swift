@@ -35,14 +35,14 @@ struct TileLayout {
         projectedHeight = abs(Self.sine) * width + abs(Self.cosine) * height
     }
 
-    func cells(at elapsed: TimeInterval, itemCount: Int, backingScale: CGFloat = 1) -> [Cell] {
+    func cells(at elapsed: TimeInterval, itemCount: Int, backingScale: CGFloat = 1, staggered: Bool = false) -> [Cell] {
         guard itemCount > 0, !bounds.isEmpty, elapsed.isFinite else { return [] }
         let cosine = Self.cosine, sine = Self.sine
         // Scroll along each row. Use whole pitches for identity and the
         // remaining fraction for positioning so wrapping never resets a visible tile.
-        let travel = max(0, elapsed) / side * Self.speed
-        guard travel < CGFloat(Int.max / 2) else { return [] }
-        let passedColumns = Int(travel)
+        let travel = elapsed / side * Self.speed
+        guard abs(travel) < CGFloat(Int.max / 2) else { return [] }
+        let passedColumns = Int(floor(travel))
         let phase = travel - CGFloat(passedColumns)
 
         // Preload a small border, including the antialiased edge of a rotated tile.
@@ -51,23 +51,24 @@ struct TileLayout {
         let extra = 0.5 + cornerFactor * preload / side
         let rx = projectedWidth / (2 * side) + extra
         let ry = projectedHeight / (2 * side) + extra
-        let columns = Int(ceil(-rx - phase))...Int(floor(rx - phase))
         let rows = Int(ceil(-ry))...Int(floor(ry))
         let reach = side * cornerFactor / 2 + preload
         let visibleCenters = bounds.insetBy(dx: -reach, dy: -reach)
         let count = UInt(itemCount)
         let stride = sourceStride(for: itemCount)
         var result: [Cell] = []
-        result.reserveCapacity(columns.count * rows.count)
+        result.reserveCapacity(Int(ceil(2 * rx + 1)) * rows.count)
 
         for row in rows {
+            let rowPhase = phase + (staggered && !row.isMultiple(of: 2) ? 0.5 : 0)
+            let columns = Int(ceil(-rx - rowPhase))...Int(floor(rx - rowPhase))
             let y = CGFloat(row) * side
             let product = UInt(Self.mod(row, by: itemCount)).multipliedFullWidth(by: UInt(stride))
             let rowIndex = count.dividingFullWidth(product).remainder
             let firstColumn = UInt(Self.mod(columns.lowerBound - passedColumns, by: itemCount))
             var source = Int((rowIndex + firstColumn) % count)
             for localColumn in columns {
-                let x = (CGFloat(localColumn) + phase) * side
+                let x = (CGFloat(localColumn) + rowPhase) * side
                 let column = localColumn - passedColumns
                 let center = CGPoint(x: bounds.midX + x * cosine - y * sine,
                                      y: bounds.midY + x * sine + y * cosine)

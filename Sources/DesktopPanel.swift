@@ -86,14 +86,28 @@ final class DesktopPanel: NSPanel {
     }
 
     private func normalWindowCovers(_ point: CGPoint) -> Bool {
-        let windows = CGWindowListCopyWindowInfo(.optionOnScreenAboveWindow, CGWindowID(windowNumber)) as? [[String: Any]] ?? []
-        return windows.contains { entry in
+        normalWindowBounds().contains { $0.contains(point) }
+    }
+
+    func windowCoverage() -> WindowCoverage {
+        guard let screen, let top = NSScreen.screens.first?.frame.maxY else { return .none }
+        let visible = screen.visibleFrame
+        let desktop = CGRect(x: visible.minX, y: top - visible.maxY, width: visible.width, height: visible.height)
+        return WindowCoverage.classify(desktop: desktop, windows: normalWindowBounds())
+    }
+
+    private func normalWindowBounds() -> [CGRect] {
+        // Query the current Space independently of the desktop panel, which is
+        // itself off-screen when a different app occupies a full-screen Space.
+        let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+        return windows.compactMap { entry in
             guard let level = entry[kCGWindowLayer as String] as? Int, level == NSWindow.Level.normal.rawValue,
+                  (entry[kCGWindowAlpha as String] as? CGFloat ?? 1) > 0,
                   (entry[kCGWindowNumber as String] as? Int) != clickSurface?.windowNumber,
                   let raw = entry[kCGWindowBounds as String] as? [String: CGFloat],
                   let x = raw["X"], let y = raw["Y"], let width = raw["Width"], let height = raw["Height"]
-            else { return false }
-            return CGRect(x: x, y: y, width: width, height: height).contains(point)
+            else { return nil }
+            return CGRect(x: x, y: y, width: width, height: height)
         }
     }
 

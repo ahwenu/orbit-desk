@@ -23,3 +23,17 @@ targets:
         PRODUCT_NAME: OrbitDesk
         INFOPLIST_FILE: Info.plist
         MACOSX_DEPLOYMENT_TARGET: "14.0"
+  OrbitDeskInstaller:
+    type: application
+    platform: macOS
+    sources:
+      - Installer
+      - path: Resources/OrbitDesk.icns
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: jp.orbitdesk.installer
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: OrbitDesk インストーラ
+        INFOPLIST_KEY_CFBundleIconFile: OrbitDesk
+        INFOPLIST_KEY_LSUIElement: YES

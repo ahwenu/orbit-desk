@@ -1,8 +1,8 @@
 #!/bin/zsh
-# Build dist/OrbitDesk-<version>.dmg with the drag-to-Applications window.
+# Build dist/OrbitDesk-<version>.dmg with the update-aware installer.
 #
 #   scripts/make-dmg.sh                 build Release, then package it
-#   SKIP_BUILD=1 scripts/make-dmg.sh    package the existing Release build
+#   SKIP_BUILD=1 scripts/make-dmg.sh    package the existing Release builds
 #
 # Distribution signing is optional. Put your values in scripts/release.env
 # (git-ignored; see scripts/release.env.example) or pass them in the environment:
@@ -24,6 +24,7 @@ fi
 
 NAME=OrbitDesk
 APP=build/Build/Products/Release/$NAME.app
+INSTALLER="OrbitDesk インストーラ.app"
 WORK=build/dmg
 DIST=dist
 # Window content and icon layout; must match scripts/dmg/background.py.
@@ -31,22 +32,32 @@ WIN_W=680 WIN_H=440
 ICON_SIZE=112
 APP_X=170 APPS_X=510 ICON_Y=262
 
+VERSION=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)
+BUILD=$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' Info.plist)
 if [[ -z ${SKIP_BUILD:-} ]]; then
-  xcodebuild -project $NAME.xcodeproj -scheme $NAME -configuration Release \
-    -destination 'generic/platform=macOS' -derivedDataPath build build | tail -1
+  for scheme in OrbitDesk OrbitDeskInstaller; do
+    xcodebuild -project $NAME.xcodeproj -scheme "$scheme" -configuration Release \
+      -destination 'generic/platform=macOS' -derivedDataPath build \
+      MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" build | tail -1
+  done
 fi
-[[ -d $APP ]] || { print -u2 "missing $APP"; exit 1; }
-
-VERSION=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Contents/Info.plist")
 VOLNAME="$NAME $VERSION"
 OUT=$DIST/$NAME-$VERSION.dmg
 
 rm -rf $WORK && mkdir -p $WORK/stage/.background $DIST
-
-ditto "$APP" "$WORK/stage/$NAME.app"
+WRAPPER="$WORK/stage/$INSTALLER"
+ditto "build/Build/Products/Release/OrbitDeskInstaller.app" "$WRAPPER"
+mkdir -p "$WRAPPER/Contents/Helpers"
+PAYLOAD="$WRAPPER/Contents/Helpers/$NAME.app"
+ditto "$APP" "$PAYLOAD"
+[[ $(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$PAYLOAD/Contents/Info.plist") == "$VERSION" ]]
 if [[ -n ${DEVELOPER_ID:-} ]]; then
-  codesign --force --deep --options runtime --timestamp --sign "$DEVELOPER_ID" "$WORK/stage/$NAME.app"
+  codesign --force --options runtime --timestamp --sign "$DEVELOPER_ID" "$PAYLOAD"
+  codesign --force --options runtime --timestamp --sign "$DEVELOPER_ID" "$WRAPPER"
+else
+  codesign --force --sign - "$WRAPPER"
 fi
+codesign --verify --deep --strict "$WRAPPER"
 ln -s /Applications "$WORK/stage/Applications"
 
 # Background: 1x + 2x combined into one HiDPI TIFF.
@@ -79,7 +90,7 @@ tell application "Finder"
     set text size of opts to 12
     set label position of opts to bottom
     set background picture of opts to file ".background:background.tiff"
-    set position of item "$NAME.app" of container window to {$APP_X, $ICON_Y}
+    set position of item "$INSTALLER" of container window to {$APP_X, $ICON_Y}
     set position of item "Applications" of container window to {$APPS_X, $ICON_Y}
     update without registering applications
     delay 1
@@ -98,7 +109,7 @@ hdiutil convert -quiet $WORK/rw.dmg -format UDZO -imagekey zlib-level=9 -o "$OUT
 
 if [[ -n ${DEVELOPER_ID:-} ]]; then
   codesign --force --timestamp --sign "$DEVELOPER_ID" "$OUT"
-  if [[ -n ${NOTARY_PROFILE:-} ]]; then
+  if [[ -n ${NOTARY_PROFILE:-} && ${LOCAL_ONLY:-0} != 1 ]]; then
     xcrun notarytool submit "$OUT" --keychain-profile "$NOTARY_PROFILE" --wait
     xcrun stapler staple "$OUT"
   fi

@@ -226,7 +226,6 @@ private final class OrbitFileControl: NSControl {
             caption.shadowOffset = CGSize(width: 0, height: -1)
             layer?.addSublayer(caption)
         }
-        compactLabel.isHidden = isTile
         compactLabel.truncationMode = .none
         focusedLabel.isWrapped = true
         updateName(name)
@@ -240,9 +239,16 @@ private final class OrbitFileControl: NSControl {
         sourceName = name
         displayName = String(name.map { $0.isNewline || $0 == "\t" ? " " : $0 })
         setAccessibilityLabel(name)
-        toolTip = name
+        updateNameVisibility()
         focusedLabel.string = Self.caption(displayName, size: 14, lineBreak: .byCharWrapping)
         return true
+    }
+
+    func updateNameVisibility() {
+        let showsNames = orbit?.showsNames == true
+        compactLabel.isHidden = !showsNames
+        focusedLabel.isHidden = !showsNames
+        toolTip = showsNames ? sourceName : nil
     }
 
     private static func caption(_ name: String, size: CGFloat, lineBreak: NSLineBreakMode) -> NSAttributedString {
@@ -411,7 +417,8 @@ private final class OrbitFileControl: NSControl {
     func place(in layout: OrbitLayout, point: CGPoint, normalDiameter: CGFloat, baseDepth: CGFloat,
                yaw: CGFloat, keepOnScreen: Bool, elapsed: TimeInterval, visibility: CGFloat) {
         // Keep the clicked diameter through an interrupted release/reselect.
-        let placement = layout.focusPlacement(aspect: aspectRatio, captionHeight: focusedSize.height,
+        let showsNames = !focusedLabel.isHidden
+        let placement = layout.focusPlacement(aspect: aspectRatio, captionHeight: showsNames ? focusedSize.height : 0,
                                              normal: normalDiameterAtSelection ?? normalDiameter)
         let finalDiameter = placement.diameter
         advanceDiameter(toward: targetsForeground ? finalDiameter : normalDiameter, elapsed: elapsed)
@@ -426,7 +433,7 @@ private final class OrbitFileControl: NSControl {
         // Resting orbit labels keep their edge clearance. As the picture lifts,
         // the full name takes its own fitted position, independent of the anchor.
         let pictureSize = CGSize(width: width, height: height)
-        let orbitCenter = layout.fittedCenter(moving, picture: pictureSize, captionHeight: compactSize.height)
+        let orbitCenter = layout.fittedCenter(moving, picture: pictureSize, captionHeight: showsNames ? compactSize.height : 0)
         let center = keepOnScreen ? CGPoint(x: interpolate(orbitCenter.x, moving.x, focus),
                                              y: interpolate(orbitCenter.y, moving.y, focus)) : moving
         pictureRect = CGRect(x: center.x - width / 2, y: center.y - height / 2, width: width, height: height)
@@ -446,8 +453,8 @@ private final class OrbitFileControl: NSControl {
         let expandedY = max(safe.minY + 6, min(desiredY, safe.maxY - focusedSize.height - 6))
         let expanded = CGRect(x: expandedX, y: expandedY, width: focusedSize.width, height: focusedSize.height)
         let captionMix = min(1, max(0, (focus - 0.25) / 0.50))
-        if isTile {
-            labelRect = captionMix > 0.10 && tileArtwork != nil ? expanded : .null
+        if !showsNames || (isTile && tileArtwork == nil) {
+            labelRect = .null
         } else {
             labelRect = focus > 0.5 ? expanded : compact
         }
@@ -464,7 +471,7 @@ private final class OrbitFileControl: NSControl {
         focusedLabel.frame = expanded.offsetBy(dx: -outer.minX, dy: -outer.minY)
 
         // Crossfade to an unabridged filename in the foreground.
-        compactLabel.opacity = Float(1 - captionMix)
+        compactLabel.opacity = isTile && tileArtwork == nil ? 0 : Float(1 - captionMix)
         focusedLabel.opacity = isTile && tileArtwork == nil ? 0 : Float(captionMix)
         if isTile {
             let reveal = min(1, focus / 0.78)
@@ -533,6 +540,13 @@ final class OrbitView: NSView {
     var onContextMenu: ((URL, NSPoint) -> Void)?
     var onSelectionChange: ((URL?) -> Void)?
     var onVisibleItemsChange: (([URL]) -> Void)?
+    var showsNames = true {
+        didSet {
+            guard oldValue != showsNames else { return }
+            for case let control as OrbitFileControl in subviews { control.updateNameVisibility() }
+            advanceMotion(by: 0)
+        }
+    }
     var nameForItem: ((URL) -> String?)? {
         didSet { refreshVisibleNames() }
     }
@@ -542,6 +556,16 @@ final class OrbitView: NSView {
     private var controls: [URL: OrbitFileControl] = [:]
     private(set) var motionStyle = MotionStyle.orbit
     private var tileLayout = TileLayout(.zero)
+    private var tilesReversed = false
+    private var tilesStaggered = false
+
+    func configureTiles(reversed: Bool, staggered: Bool) {
+        guard tilesReversed != reversed || tilesStaggered != staggered else { return }
+        tilesReversed = reversed
+        tilesStaggered = staggered
+        if motionStyle == .tiles { advanceMotion(by: 0) }
+    }
+
     private var tileTime: TimeInterval = 0
     private var tileControls: [Int: OrbitFileControl] = [:]
     // Controls in flight can outlive the lattice cell that they came from.
@@ -1023,7 +1047,8 @@ final class OrbitView: NSView {
         // Follow the row backwards from the center. A unique returning item
         // rejoins on the visible, upper-left part of its path across the display.
         let reference = CGPoint(x: bounds.midX, y: bounds.midY)
-        let velocity = tileLayout.velocity
+        let speed = tileLayout.velocity
+        let velocity = tilesReversed ? CGVector(dx: -speed.dx, dy: -speed.dy) : speed
         let entryTime = min(max(0, bounds.width / 2 - tileLayout.side) / max(1, abs(velocity.dx)),
                             max(0, bounds.height / 2 - tileLayout.side) / max(1, abs(velocity.dy)))
         let entry = CGPoint(x: reference.x - velocity.dx * entryTime, y: reference.y - velocity.dy * entryTime)
@@ -1059,10 +1084,10 @@ final class OrbitView: NSView {
     }
 
     private func advanceTiles(by elapsed: TimeInterval) {
-        let travel = isPaused ? 0 : elapsed
+        let travel = isPaused ? 0 : (tilesReversed ? -elapsed : elapsed)
         tileTime += travel
         let scale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2
-        let cells = tileLayout.cells(at: tileTime, itemCount: urls.count, backingScale: scale)
+        let cells = tileLayout.cells(at: tileTime, itemCount: urls.count, backingScale: scale, staggered: tilesStaggered)
         let live = Set(cells.map(\.id))
         for (id, view) in tileControls where !live.contains(id) || urlIndices[view.url] == nil {
             tileControls.removeValue(forKey: id)
