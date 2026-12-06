@@ -1,0 +1,18 @@
+{
+  "fill": { "solid": "srgb:0.08627,0.06275,0.24706,1.00000" },
+  "groups": [
+    {
+      "layers": [
+        {
+          "name": "OrbitDesk",
+          "image-name": "OrbitDesk.png",
+          "glass": false,
+          "position": { "scale": 1.22, "translation-in-points": [0, 0] }
+        }
+      ],
+      "shadow": { "kind": "neutral", "opacity": 0 },
+      "translucency": { "enabled": false, "value": 0 }
+    }
+  ],
+  "supported-platforms": { "squares": ["macOS"] }
+}

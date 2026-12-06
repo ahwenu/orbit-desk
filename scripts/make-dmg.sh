@@ -47,12 +47,17 @@ OUT=$DIST/$NAME-$VERSION.dmg
 rm -rf $WORK && mkdir -p $WORK/stage/.background $DIST
 WRAPPER="$WORK/stage/$INSTALLER"
 ditto "build/Build/Products/Release/OrbitDeskInstaller.app" "$WRAPPER"
-ICON_FILE=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIconFile' "$WRAPPER/Contents/Info.plist")
-[[ -n "$ICON_FILE" && -s "$WRAPPER/Contents/Resources/$ICON_FILE" ]] || { print -u2 "Installer icon missing: $ICON_FILE"; exit 1; }
 mkdir -p "$WRAPPER/Contents/Helpers"
 PAYLOAD="$WRAPPER/Contents/Helpers/$NAME.app"
 ditto "$APP" "$PAYLOAD"
 [[ $(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$PAYLOAD/Contents/Info.plist") == "$VERSION" ]]
+for bundle in "$WRAPPER" "$PAYLOAD"; do
+  icon_name=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIconName' "$bundle/Contents/Info.plist")
+  [[ "$icon_name" == "$NAME" && -s "$bundle/Contents/Resources/Assets.car" && -s "$bundle/Contents/Resources/$icon_name.icns" ]] || {
+    print -u2 "Compiled OrbitDesk icon missing in $bundle"
+    exit 1
+  }
+done
 if [[ -n ${DEVELOPER_ID:-} ]]; then
   codesign --force --options runtime --timestamp --sign "$DEVELOPER_ID" "$PAYLOAD"
   codesign --force --options runtime --timestamp --sign "$DEVELOPER_ID" "$WRAPPER"
