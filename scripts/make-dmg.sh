@@ -59,6 +59,7 @@ for bundle in "$WRAPPER" "$PAYLOAD"; do
   }
 done
 if [[ -n ${DEVELOPER_ID:-} ]]; then
+  codesign --force --options runtime --timestamp --sign "$DEVELOPER_ID" "$PAYLOAD/Contents/Library/LoginItems/OrbitDeskLaunchObserver.app"
   codesign --force --options runtime --timestamp --sign "$DEVELOPER_ID" "$PAYLOAD"
   codesign --force --options runtime --timestamp --sign "$DEVELOPER_ID" "$WRAPPER"
 else

@@ -9,6 +9,8 @@ final class DesktopController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private static let modeKey = "orbitContentMode"
     private static let motionKey = "orbitMotionStyle"
     private static let namesKey = "orbitShowsNames"
+    private let legacyObserver = SMAppService.loginItem(identifier: "jp.orbitdesk.mac.launchObserver")
+    private static let legacyObserverKey = "orbitLegacyLaunchObserverEnabled"
     private static let loginConfiguredKey = "orbitLoginConfigured"
     private var showsNames: Bool
     private var mode: ContentMode
@@ -104,6 +106,7 @@ final class DesktopController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         startCurrentMode()
         configureCoverageMonitoring()
         configureLoginOnFirstLaunch()
+        configureLegacyObserver()
     }
 
     func applicationDidChangeScreenParameters(_ notification: Notification) {
@@ -395,6 +398,8 @@ final class DesktopController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
         }
         menu.addItem(.separator())
+        let observerTitle = legacyObserver.status == .requiresApproval ? "旧版の起動を最新版に切替（許可が必要）…" : "旧版の起動を最新版に切り替える"
+        item(observerTitle, #selector(toggleLegacyObserver)).state = legacyObserver.status == .enabled ? .on : .off
         let login = SMAppService.mainApp.status
         let title = login == .requiresApproval ? "ログイン時に起動（許可が必要）…" : "ログイン時に起動"
         item(title, #selector(toggleLogin)).state = login == .enabled ? .on : .off
@@ -418,10 +423,44 @@ final class DesktopController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if let url = sender.representedObject as? URL { FinderMenu.show(for: url) }
     }
 
-    private func configureLoginOnFirstLaunch() {
+    private var isInstalled: Bool {
         let locations = FileManager.default.urls(for: .applicationDirectory, in: [.localDomainMask, .userDomainMask])
-        guard locations.contains(where: { $0.standardizedFileURL == Bundle.main.bundleURL.deletingLastPathComponent().standardizedFileURL }),
-              !UserDefaults.standard.bool(forKey: Self.loginConfiguredKey) else { return }
+        return locations.contains { $0.standardizedFileURL == Bundle.main.bundleURL.deletingLastPathComponent().standardizedFileURL }
+    }
+
+    private func configureLegacyObserver() {
+        guard isInstalled, UserDefaults.standard.object(forKey: Self.legacyObserverKey) as? Bool != false else { return }
+        switch legacyObserver.status {
+        case .enabled, .requiresApproval:
+            break
+        default:
+            // A bundled login item can report notFound until its first registration.
+            setLegacyObserverEnabled(true)
+        }
+    }
+
+    @objc private func toggleLegacyObserver() {
+        if legacyObserver.status == .requiresApproval {
+            SMAppService.openSystemSettingsLoginItems()
+        } else {
+            setLegacyObserverEnabled(legacyObserver.status != .enabled)
+        }
+    }
+
+    private func setLegacyObserverEnabled(_ enabled: Bool) {
+        do {
+            if enabled { try legacyObserver.register() }
+            else { try legacyObserver.unregister() }
+            UserDefaults.standard.set(enabled, forKey: Self.legacyObserverKey)
+        } catch {
+            if legacyObserver.status != .requiresApproval {
+                showMessage("旧版の起動を切り替える設定を変更できませんでした", text: error.localizedDescription)
+            }
+        }
+    }
+
+    private func configureLoginOnFirstLaunch() {
+        guard isInstalled, !UserDefaults.standard.bool(forKey: Self.loginConfiguredKey) else { return }
         switch SMAppService.mainApp.status {
         case .enabled, .requiresApproval:
             UserDefaults.standard.set(true, forKey: Self.loginConfiguredKey)

@@ -13,6 +13,13 @@ targets:
   OrbitDesk:
     type: application
     platform: macOS
+    dependencies:
+      - target: OrbitDeskLaunchObserver
+        embed: true
+        link: false
+        copy:
+          destination: wrapper
+          subpath: Contents/Library/LoginItems
     sources:
       - Sources
       - path: Resources
@@ -44,3 +51,16 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: OrbitDesk インストーラ
         INFOPLIST_FILE: Installer/Info.plist
         INFOPLIST_KEY_LSUIElement: YES
+  OrbitDeskLaunchObserver:
+    type: application
+    platform: macOS
+    sources:
+      - LaunchObserver
+      - Sources/InstalledReleases.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: jp.orbitdesk.mac.launchObserver
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: OrbitDesk 起動ヘルパー
+        INFOPLIST_KEY_LSUIElement: YES
+        SKIP_INSTALL: YES

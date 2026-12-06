@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		04622F4A749E97D52EDCCD0A /* TileMotion.png in Resources */ = {isa = PBXBuildFile; fileRef = 1C5DDDEB5DF1FC7F3B418380 /* TileMotion.png */; };
 		0DB01AC4D970AC9734C99F36 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F8969C1207419D7F4B52B1D /* main.swift */; };
+		2E92D204AD0291E6D6001BBE /* InstalledReleases.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF19253C4E19B3F20C47DFC4 /* InstalledReleases.swift */; };
 		3B7586E46FB1FC02758EB0A3 /* WindowCoverage.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEEA7A943544D16EEA7CB6EB /* WindowCoverage.swift */; };
 		47E0B2B755792F91BFD24D90 /* DockFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57A653A240D59FD3AA935FF7 /* DockFilter.swift */; };
 		494635587035A8FABD3689CC /* TileLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EE46B9853181A6862946530 /* TileLayout.swift */; };
@@ -19,12 +20,15 @@
 		5BFF63C66546A32961E535E9 /* OrbitStatus.png in Resources */ = {isa = PBXBuildFile; fileRef = 873D250831BB75C949578188 /* OrbitStatus.png */; };
 		67CD591549E11D68DD6D0515 /* OrbitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F399BA709B2210E0CD6AA956 /* OrbitView.swift */; };
 		6A839134AF7280556F7DF3EC /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83E0F178061088FF7B06523E /* main.swift */; };
+		75672C4F3D3AFA1B7538FF83 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA237E8805A11933755C175 /* main.swift */; };
 		891E31BEDF17EF881C250D62 /* OrbitDesk.icon in Resources */ = {isa = PBXBuildFile; fileRef = 3A5580E172DF020A9E768674 /* OrbitDesk.icon */; };
 		8E43EC0A566D24D82A413F97 /* DockSelectionController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DA484E13461690534E146E6 /* DockSelectionController.swift */; };
 		917A1D32EC250D19E081A716 /* TileArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EC470633A7070722660EE44 /* TileArtwork.swift */; };
 		917D791F852DB13435021EF7 /* FinderMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10113EC5747786496C2B1F5 /* FinderMenu.swift */; };
 		9C9835C7064875DCA033C946 /* OrbitDesk.icon in Resources */ = {isa = PBXBuildFile; fileRef = 3A5580E172DF020A9E768674 /* OrbitDesk.icon */; };
 		9D9C6C8BA1BE4C5EC525D1E8 /* DockItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4608AEE4C754638BB736F65C /* DockItems.swift */; };
+		AFE432F8EF515F1C3C959FF8 /* InstalledReleases.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF19253C4E19B3F20C47DFC4 /* InstalledReleases.swift */; };
+		BB3A8D09E69124E03DFF218A /* OrbitDeskLaunchObserver.app in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 4818D24E83530025455467D3 /* OrbitDeskLaunchObserver.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		CA01CDE75DD315BB8FD62A59 /* DesktopIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39FEEA2CCD6F24C1F7382FD2 /* DesktopIcons.swift */; };
 		CD70C4A45EE99625C4C1905D /* PickerCheckOn.png in Resources */ = {isa = PBXBuildFile; fileRef = C260727170484D82CF39B065 /* PickerCheckOn.png */; };
 		D3BDD4508092E196FAF5D4F0 /* SingleInstance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A2B9C386C09E6EB9DC0D96B /* SingleInstance.swift */; };
@@ -34,12 +38,38 @@
 		FA9CA512029211174FCF3864 /* OrbitStatus@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 8F7E7F63314A3FBC4410F0B5 /* OrbitStatus@2x.png */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		DE88478524B71EB293C27B79 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3890735801AC2EBCAECA810D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E7EDE1F2F2CEF74663E87BB8;
+			remoteInfo = OrbitDeskLaunchObserver;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		9BC9FE38A9FDB25FAE598511 /* Embed Dependencies */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Library/LoginItems;
+			dstSubfolderSpec = 1;
+			files = (
+				BB3A8D09E69124E03DFF218A /* OrbitDeskLaunchObserver.app in Embed Dependencies */,
+			);
+			name = "Embed Dependencies";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		1C5DDDEB5DF1FC7F3B418380 /* TileMotion.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = TileMotion.png; sourceTree = "<group>"; };
 		2862661220FA383FBC5F1D61 /* PickerCheckOff.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = PickerCheckOff.png; sourceTree = "<group>"; };
 		39FEEA2CCD6F24C1F7382FD2 /* DesktopIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopIcons.swift; sourceTree = "<group>"; };
 		3A5580E172DF020A9E768674 /* OrbitDesk.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = OrbitDesk.icon; sourceTree = "<group>"; };
+		3BA237E8805A11933755C175 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		4608AEE4C754638BB736F65C /* DockItems.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockItems.swift; sourceTree = "<group>"; };
+		4818D24E83530025455467D3 /* OrbitDeskLaunchObserver.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OrbitDeskLaunchObserver.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4DA484E13461690534E146E6 /* DockSelectionController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockSelectionController.swift; sourceTree = "<group>"; };
 		55E654074AB8B3B822936C89 /* DesktopPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopPanel.swift; sourceTree = "<group>"; };
 		57A653A240D59FD3AA935FF7 /* DockFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockFilter.swift; sourceTree = "<group>"; };
@@ -57,6 +87,7 @@
 		C260727170484D82CF39B065 /* PickerCheckOn.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = PickerCheckOn.png; sourceTree = "<group>"; };
 		C8F3EECEC0C90D8EC6DCA8A4 /* DesktopController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopController.swift; sourceTree = "<group>"; };
 		CC725E5CD06476235D82BA3A /* FileContextMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileContextMenu.swift; sourceTree = "<group>"; };
+		CF19253C4E19B3F20C47DFC4 /* InstalledReleases.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstalledReleases.swift; sourceTree = "<group>"; };
 		E10113EC5747786496C2B1F5 /* FinderMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderMenu.swift; sourceTree = "<group>"; };
 		EBAFDF328DAEA4AEB7EEEDF7 /* OrbitDeskInstaller.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OrbitDeskInstaller.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F195DC52702BF879673CB09B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -69,10 +100,19 @@
 			isa = PBXGroup;
 			children = (
 				FFFD158EC44EEE9D305460CE /* Installer */,
+				26F46EF9600D65B4E3186A8B /* LaunchObserver */,
 				4A35837BC9F764DEEF75EEB3 /* Resources */,
 				ABB2D1F71B56203C364B47E1 /* Sources */,
 				554F579B79E33E6E55B0FBA2 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		26F46EF9600D65B4E3186A8B /* LaunchObserver */ = {
+			isa = PBXGroup;
+			children = (
+				3BA237E8805A11933755C175 /* main.swift */,
+			);
+			path = LaunchObserver;
 			sourceTree = "<group>";
 		};
 		4A35837BC9F764DEEF75EEB3 /* Resources */ = {
@@ -95,6 +135,7 @@
 			children = (
 				BE139E0A2644DE655DD83A69 /* OrbitDesk.app */,
 				EBAFDF328DAEA4AEB7EEEDF7 /* OrbitDeskInstaller.app */,
+				4818D24E83530025455467D3 /* OrbitDeskLaunchObserver.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -111,6 +152,7 @@
 				4DA484E13461690534E146E6 /* DockSelectionController.swift */,
 				CC725E5CD06476235D82BA3A /* FileContextMenu.swift */,
 				E10113EC5747786496C2B1F5 /* FinderMenu.swift */,
+				CF19253C4E19B3F20C47DFC4 /* InstalledReleases.swift */,
 				9F8969C1207419D7F4B52B1D /* main.swift */,
 				F399BA709B2210E0CD6AA956 /* OrbitView.swift */,
 				7A2B9C386C09E6EB9DC0D96B /* SingleInstance.swift */,
@@ -139,10 +181,12 @@
 			buildPhases = (
 				5BBECD3C73D86EBFCE742A10 /* Sources */,
 				BB099510D90C40009E4DC7AC /* Resources */,
+				9BC9FE38A9FDB25FAE598511 /* Embed Dependencies */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				FF29FB64882E5715754AA245 /* PBXTargetDependency */,
 			);
 			name = OrbitDesk;
 			packageProductDependencies = (
@@ -169,6 +213,23 @@
 			productReference = EBAFDF328DAEA4AEB7EEEDF7 /* OrbitDeskInstaller.app */;
 			productType = "com.apple.product-type.application";
 		};
+		E7EDE1F2F2CEF74663E87BB8 /* OrbitDeskLaunchObserver */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 93C0E02035E69807F64ABF5C /* Build configuration list for PBXNativeTarget "OrbitDeskLaunchObserver" */;
+			buildPhases = (
+				18AB098960974E05D71BAE85 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = OrbitDeskLaunchObserver;
+			packageProductDependencies = (
+			);
+			productName = OrbitDeskLaunchObserver;
+			productReference = 4818D24E83530025455467D3 /* OrbitDeskLaunchObserver.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -182,6 +243,9 @@
 						ProvisioningStyle = Manual;
 					};
 					D494E401D21B939F34884C77 = {
+						ProvisioningStyle = Manual;
+					};
+					E7EDE1F2F2CEF74663E87BB8 = {
 						ProvisioningStyle = Manual;
 					};
 				};
@@ -202,6 +266,7 @@
 			targets = (
 				8307F7BD82360817FE98C9E8 /* OrbitDesk */,
 				D494E401D21B939F34884C77 /* OrbitDeskInstaller */,
+				E7EDE1F2F2CEF74663E87BB8 /* OrbitDeskLaunchObserver */,
 			);
 		};
 /* End PBXProject section */
@@ -233,6 +298,15 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		18AB098960974E05D71BAE85 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2E92D204AD0291E6D6001BBE /* InstalledReleases.swift in Sources */,
+				75672C4F3D3AFA1B7538FF83 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		5BBECD3C73D86EBFCE742A10 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -246,6 +320,7 @@
 				8E43EC0A566D24D82A413F97 /* DockSelectionController.swift in Sources */,
 				D928D40764F24BD1FFBE1985 /* FileContextMenu.swift in Sources */,
 				917D791F852DB13435021EF7 /* FinderMenu.swift in Sources */,
+				AFE432F8EF515F1C3C959FF8 /* InstalledReleases.swift in Sources */,
 				67CD591549E11D68DD6D0515 /* OrbitView.swift in Sources */,
 				D3BDD4508092E196FAF5D4F0 /* SingleInstance.swift in Sources */,
 				917A1D32EC250D19E081A716 /* TileArtwork.swift in Sources */,
@@ -264,6 +339,14 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		FF29FB64882E5715754AA245 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E7EDE1F2F2CEF74663E87BB8 /* OrbitDeskLaunchObserver */;
+			targetProxy = DE88478524B71EB293C27B79 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		5C86FD24DA86DCAD5C121969 /* Release */ = {
@@ -298,6 +381,24 @@
 				PRODUCT_BUNDLE_IDENTIFIER = jp.orbitdesk.mac;
 				PRODUCT_NAME = OrbitDesk;
 				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		631F59A490980258E31AD57B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "OrbitDesk 起動ヘルパー";
+				INFOPLIST_KEY_LSUIElement = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = jp.orbitdesk.mac.launchObserver;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
 			};
 			name = Release;
 		};
@@ -382,6 +483,24 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = jp.orbitdesk.installer;
 				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		CE98B13D433AEC2C906EA1EF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "OrbitDesk 起動ヘルパー";
+				INFOPLIST_KEY_LSUIElement = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = jp.orbitdesk.mac.launchObserver;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
 			};
 			name = Debug;
 		};
@@ -478,6 +597,15 @@
 			buildConfigurations = (
 				AC2550D8DCA7F1F124439C04 /* Debug */,
 				5C86FD24DA86DCAD5C121969 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		93C0E02035E69807F64ABF5C /* Build configuration list for PBXNativeTarget "OrbitDeskLaunchObserver" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CE98B13D433AEC2C906EA1EF /* Debug */,
+				631F59A490980258E31AD57B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
