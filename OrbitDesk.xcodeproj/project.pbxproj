@@ -27,6 +27,7 @@
 		9D9C6C8BA1BE4C5EC525D1E8 /* DockItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4608AEE4C754638BB736F65C /* DockItems.swift */; };
 		CA01CDE75DD315BB8FD62A59 /* DesktopIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39FEEA2CCD6F24C1F7382FD2 /* DesktopIcons.swift */; };
 		CD70C4A45EE99625C4C1905D /* PickerCheckOn.png in Resources */ = {isa = PBXBuildFile; fileRef = C260727170484D82CF39B065 /* PickerCheckOn.png */; };
+		D3BDD4508092E196FAF5D4F0 /* SingleInstance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A2B9C386C09E6EB9DC0D96B /* SingleInstance.swift */; };
 		D928D40764F24BD1FFBE1985 /* FileContextMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC725E5CD06476235D82BA3A /* FileContextMenu.swift */; };
 		EA81BD5D765A003B2F9D18A8 /* PickerCheckOff.png in Resources */ = {isa = PBXBuildFile; fileRef = 2862661220FA383FBC5F1D61 /* PickerCheckOff.png */; };
 		F2D8B621AB3DF505134C809D /* DesktopFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 904F8392590D7742F9E4AE44 /* DesktopFiles.swift */; };
@@ -42,6 +43,7 @@
 		4DA484E13461690534E146E6 /* DockSelectionController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockSelectionController.swift; sourceTree = "<group>"; };
 		55E654074AB8B3B822936C89 /* DesktopPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopPanel.swift; sourceTree = "<group>"; };
 		57A653A240D59FD3AA935FF7 /* DockFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockFilter.swift; sourceTree = "<group>"; };
+		7A2B9C386C09E6EB9DC0D96B /* SingleInstance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SingleInstance.swift; sourceTree = "<group>"; };
 		83E0F178061088FF7B06523E /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		873D250831BB75C949578188 /* OrbitStatus.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = OrbitStatus.png; sourceTree = "<group>"; };
 		8CE44F53A17D28A7EDF8A12C /* PickerButton.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = PickerButton.png; sourceTree = "<group>"; };
@@ -111,6 +113,7 @@
 				E10113EC5747786496C2B1F5 /* FinderMenu.swift */,
 				9F8969C1207419D7F4B52B1D /* main.swift */,
 				F399BA709B2210E0CD6AA956 /* OrbitView.swift */,
+				7A2B9C386C09E6EB9DC0D96B /* SingleInstance.swift */,
 				9EC470633A7070722660EE44 /* TileArtwork.swift */,
 				8EE46B9853181A6862946530 /* TileLayout.swift */,
 				FEEA7A943544D16EEA7CB6EB /* WindowCoverage.swift */,
@@ -244,6 +247,7 @@
 				D928D40764F24BD1FFBE1985 /* FileContextMenu.swift in Sources */,
 				917D791F852DB13435021EF7 /* FinderMenu.swift in Sources */,
 				67CD591549E11D68DD6D0515 /* OrbitView.swift in Sources */,
+				D3BDD4508092E196FAF5D4F0 /* SingleInstance.swift in Sources */,
 				917A1D32EC250D19E081A716 /* TileArtwork.swift in Sources */,
 				494635587035A8FABD3689CC /* TileLayout.swift in Sources */,
 				3B7586E46FB1FC02758EB0A3 /* WindowCoverage.swift in Sources */,

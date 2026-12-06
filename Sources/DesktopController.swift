@@ -27,6 +27,7 @@ final class DesktopController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         image?.isTemplate = true
         return image
     }()
+    private var instanceLock: FileHandle?
     private var status: NSStatusItem!
     private var panel: DesktopPanel?
     private var files: DesktopFiles?
@@ -66,6 +67,22 @@ final class DesktopController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        Task {
+            do {
+                guard let lock = try await SingleInstance.acquire() else {
+                    NSApp.terminate(nil)
+                    return
+                }
+                instanceLock = lock
+                startDesktop()
+            } catch {
+                showMessage("OrbitDesk を起動できませんでした", text: error.localizedDescription)
+                NSApp.terminate(nil)
+            }
+        }
+    }
+
+    private func startDesktop() {
         status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         status.autosaveName = "OrbitDesk"
         status.isVisible = true
@@ -90,6 +107,7 @@ final class DesktopController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func applicationDidChangeScreenParameters(_ notification: Notification) {
+        guard instanceLock != nil else { return }
         configureDisplay()
     }
 
