@@ -42,19 +42,32 @@ private func install() async throws {
         throw InstallError("\(target.path) に別の項目があります。移動してから再試行してください。")
     }
 
-    let alert = NSAlert()
-    alert.messageText = "OrbitDesk \(version) をインストールしますか？"
+    NSApp.activate(ignoringOtherApps: true)
     if installed.isEmpty {
+        let alert = NSAlert()
+        alert.messageText = "OrbitDesk \(version) をインストールしますか？"
         alert.informativeText = "インストール先：\(target.path)"
         alert.addButton(withTitle: "インストール")
+        alert.addButton(withTitle: "いいえ").keyEquivalent = "\u{1b}"
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
     } else {
-        let previous = installed.count == 1 ? installed[0].path : "アプリケーションフォルダにあるOrbitDesk（\(installed.count)件）"
-        alert.informativeText = "\(previous) をゴミ箱に移し、新しい版をインストールします。表示設定は引き継がれます。"
-        alert.addButton(withTitle: "はい、置き換える")
+        // Collect consent for each copy before quitting an app or moving any file.
+        for (index, url) in installed.enumerated() {
+            let current = Bundle(url: url)?.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+            let alert = NSAlert()
+            if current == version {
+                alert.messageText = "インストール済みの OrbitDesk \(version) を削除して、同じバージョンを再インストールしますか？"
+            } else {
+                let previous = current ?? "（バージョン不明）"
+                alert.messageText = "OrbitDesk \(previous) を削除して \(version) に入れ替えますか？"
+            }
+            let progress = installed.count > 1 ? "削除の確認（\(index + 1)/\(installed.count)件）\n" : ""
+            alert.informativeText = "\(progress)削除対象：\(url.path)\nアプリ本体をゴミ箱に移します。表示設定は引き継がれます。"
+            alert.addButton(withTitle: "はい、削除して入れ替える").keyEquivalent = ""
+            alert.addButton(withTitle: "いいえ、残す").keyEquivalent = "\u{1b}"
+            guard alert.runModal() == .alertFirstButtonReturn else { return }
+        }
     }
-    alert.addButton(withTitle: "いいえ").keyEquivalent = "\u{1b}"
-    NSApp.activate(ignoringOtherApps: true)
-    guard alert.runModal() == .alertFirstButtonReturn else { return }
 
     try fm.createDirectory(at: folder, withIntermediateDirectories: true)
     let staging = folder.appendingPathComponent(".OrbitDesk-" + UUID().uuidString, isDirectory: true)
